@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Todo tu año de entrenos en un anillo: una línea por cada día que entrenaste. Sube tu exportación de Garmin o Strava y llévate tu imagen.">
+<meta property="og:title" content="Tu año en un anillo">
+<meta property="og:description" content="Una línea por cada día que entrenaste. Hazte el tuyo.">
+<meta name="theme-color" content="#0a0a0a">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%230a0a0a'/%3E%3Cpath d='M5 3h4v7.5L15.5 3H20l-6.8 8L20.5 21H16l-5-7.2-2 2.3V21H5z' fill='%23ecebe7'/%3E%3C/svg%3E">
+<title>Tu año en un anillo · Kadenai</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0a0a0a;--ink:#ecebe7;--mut:#8f8c86;--sur:#161616;--line:#262626}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;margin:0;overflow-x:clip}
+.w{max-width:980px;margin:0 auto;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+section{padding-block:clamp(36px,6vw,72px);border-bottom:1px solid var(--line)}
+.metal{background:linear-gradient(180deg,#fff,#9f9b94);-webkit-background-clip:text;background-clip:text;color:transparent}
+.marca{display:flex;align-items:center;gap:8px;font:700 15px Syne,sans-serif;color:var(--mut);padding-top:18px}
+.marca svg{width:18px;height:18px}
+h1{font:800 clamp(40px,8vw,64px)/1.02 Syne,sans-serif;margin:24px 0 14px}
+h2{font:800 clamp(28px,5vw,40px)/1.08 Syne,sans-serif;margin:0 0 14px}
+h3{font:700 19px/1.2 Syne,sans-serif;margin:0 0 6px}
+p{margin:0 0 14px}.mut{color:var(--mut)}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:center}
+@media(max-width:720px){.hero{grid-template-columns:1fr}}
+canvas.anillo{width:100%;aspect-ratio:1;display:block}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:12px 22px;border-radius:99px;font:600 16px Inter,sans-serif;border:0;cursor:pointer;text-decoration:none;background:linear-gradient(180deg,#fff,#c9c6bf);color:#0a0a0a}
+.btn.sec{background:none;color:var(--ink);border:1px solid var(--line)}
+.btn:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.leer{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:16px;margin-top:8px}
+.leer div{background:var(--sur);border-radius:18px;padding:18px}
+.leer svg{width:56px;height:56px;display:block;margin-bottom:10px}
+.vias{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:16px}
+.via{background:var(--sur);border-radius:20px;padding:22px;display:flex;flex-direction:column;gap:10px}
+.via ol{margin:0;padding-left:20px;color:var(--mut);font-size:15px}.via li{margin-bottom:4px}
+.via .rec{font-size:13px;color:#0a0a0a;background:linear-gradient(180deg,#fff,#9f9b94);border-radius:99px;padding:2px 10px;align-self:flex-start;font-weight:600}
+.drop{border:1.5px dashed #3a3a3a;border-radius:20px;padding:28px;text-align:center;margin-top:20px}
+.drop.sobre{border-color:#fff}
+.drop input{display:none}
+.priv{font-size:14px;color:var(--mut);margin-top:12px}
+#estado{min-height:24px;margin-top:12px;color:var(--mut)}
+.res{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:28px;align-items:start}
+@media(max-width:720px){.res{grid-template-columns:1fr}}
+canvas#tarjeta{width:100%;max-width:440px;aspect-ratio:4/5;border-radius:16px;display:block;background:#000}
+label{display:block;font-size:14px;color:var(--mut);margin-bottom:6px}
+input[type=text]{width:100%;font:16px Inter,sans-serif;background:var(--sur);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:18px 0}
+.stats b{display:block;font:800 30px/1 Syne,sans-serif}
+.stats span{font-size:13px;color:var(--mut)}
+.cta{background:var(--sur);border-radius:22px;padding:clamp(22px,4vw,40px)}
+.cta ul{color:var(--mut);padding-left:20px;margin:0 0 20px}
+.nota{font-size:13px;color:var(--mut)}
+footer{padding-block:28px;font-size:13px;color:var(--mut)}
+</style>
+</head>
+<body>
+
+
+<div class="w"><div class="marca"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 3h4v7.5L15.5 3H20l-6.8 8L20.5 21H16l-5-7.2-2 2.3V21H5z"/></svg>Kadenai</div></div>
+
+<section><div class="w hero">
+  <div>
+    <h1>Tu año<br>en un <span class="metal">anillo</span></h1>
+    <p class="mut">Cada día que entrenaste, una línea. Todo tu 2026 en una sola imagen, para guardarla o compartirla.</p>
+    <a class="btn" href="#hacer">Hazte el tuyo</a>
+  </div>
+  <figure style="margin:0"><canvas class="anillo" id="ej" aria-label="Ejemplo: el anillo de 2026 de Mayra"></canvas>
+  <figcaption class="nota" style="text-align:center">El anillo de Mayra: 349 días entrenados en 2026.</figcaption></figure>
+</div></section>
+
+<section><div class="w">
+  <h2>Cómo se lee</h2>
+  <div class="leer">
+    <div><svg viewBox="0 0 56 56"><defs><linearGradient id="g1" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#9f9b94"/></linearGradient></defs><path d="M16.4 42.9L2.9 39.3" stroke="url(#g1)" stroke-width="2.4" stroke-linecap="round"/><path d="M18.8 38.3L2.0 24.1" stroke="url(#g1)" stroke-width="2.4" stroke-linecap="round"/><path d="M22.9 35.1L18.7 26.1" stroke="url(#g1)" stroke-width="2.4" stroke-linecap="round"/><path d="M28.0 34.0L28.0 4.0" stroke="url(#g1)" stroke-width="2.4" stroke-linecap="round"/><path d="M33.1 35.1L40.7 18.8" stroke="url(#g1)" stroke-width="2.4" stroke-linecap="round"/><path d="M37.2 38.3L57.1 21.6" stroke="url(#g1)" stroke-width="2.4" stroke-linecap="round"/><path d="M39.6 42.9L51.2 39.8" stroke="url(#g1)" stroke-width="2.4" stroke-linecap="round"/><path d="M16 46A12 12 0 0 1 40 46" fill="none" stroke="#3a3a3a" stroke-width="1.2"/></svg>
+      <h3>Una línea, un día</h3><p class="mut">Cada día que entrenaste sale una línea. Cuanto más larga, más tiempo entrenaste ese día.</p></div>
+    <div><svg viewBox="0 0 56 56"><defs><linearGradient id="g2" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#9f9b94"/></linearGradient></defs><path d="M16.4 42.9L1.0 38.8" stroke="url(#g2)" stroke-width="2.4" stroke-linecap="round"/><path d="M18.8 38.3L0.4 22.9" stroke="url(#g2)" stroke-width="2.4" stroke-linecap="round"/><circle cx="22.9" cy="35.1" r="2.4" fill="#ecebe7"/><path d="M28.0 34.0L28.0 14.0" stroke="url(#g2)" stroke-width="2.4" stroke-linecap="round"/><circle cx="33.1" cy="35.1" r="2.4" fill="#ecebe7"/><path d="M37.2 38.3L58.6 20.3" stroke="url(#g2)" stroke-width="2.4" stroke-linecap="round"/><path d="M39.6 42.9L53.1 39.3" stroke="url(#g2)" stroke-width="2.4" stroke-linecap="round"/><path d="M16 46A12 12 0 0 1 40 46" fill="none" stroke="#3a3a3a" stroke-width="1.2"/></svg>
+      <h3>Los huecos</h3><p class="mut">Los días sin entreno se quedan en un punto. Descansar también es parte del año.</p></div>
+    <div><svg viewBox="0 0 56 56"><circle cx="28" cy="28" r="20" fill="none" stroke="#333" stroke-dasharray="3 4"/><path d="M28 4a24 24 0 0 1 22 16" fill="none" stroke="#ecebe7" stroke-width="1.6" stroke-linecap="round"/><path d="M50 20l-1-6m1 6-6-1" stroke="#ecebe7" stroke-width="1.6" stroke-linecap="round"/><text x="28" y="33" text-anchor="middle" font-size="13" fill="#ecebe7" font-family="Syne">1 ene</text></svg>
+      <h3>Como un reloj</h3><p class="mut">El 1 de enero arriba, y avanza en el sentido de las agujas hasta diciembre. Se ven solos tus meses fuertes y tus parones.</p></div>
+  </div>
+</div></section>
+
+<section id="hacer"><div class="w">
+  <h2>Hazte el tuyo</h2>
+  <p class="mut">Elige de dónde sacar tus entrenos. Con el archivo, todo pasa en tu navegador: no se sube a ningún sitio.</p>
+  <div class="vias">
+    <div class="via"><span class="rec">Al momento</span><h3>Garmin</h3>
+      <ol><li>Entra en connect.garmin.com desde el ordenador.</li><li>Actividades › Todas las actividades.</li><li>Baja hasta enero para que se carguen todas.</li><li>Pulsa «Exportar CSV» arriba a la derecha.</li></ol></div>
+    <div class="via"><span class="rec">Tarda unas horas</span><h3>Strava</h3>
+      <ol><li>En strava.com: Ajustes › Mi cuenta.</li><li>«Descargar o eliminar tu cuenta» › Solicitar tu archivo.</li><li>Te llega un correo con un ZIP.</li><li>Súbelo tal cual: buscamos dentro activities.csv.</li></ol></div>
+    <div class="via"><span class="rec">Con un toque</span><h3>intervals.icu</h3>
+      <p class="mut" style="font-size:15px;margin:0">Si ya lo usas, conecta tu cuenta y sale solo. Solo leemos tus actividades de este año y no guardamos nada.</p>
+      <button class="btn sec" type="button" id="conectar" style="margin-top:auto" disabled>Muy pronto</button></div>
+  </div>
+
+  <div class="drop" id="drop">
+    <p style="margin:0 0 12px"><b>Suelta aquí tu CSV o ZIP</b></p>
+    <label class="btn" for="archivo" style="color:#0a0a0a;margin:0">Elegir archivo</label>
+    <input type="file" id="archivo" accept=".csv,.zip,text/csv,application/zip">
+    <p style="margin:14px 0 0"><button class="btn sec" type="button" id="ejemplo">Probar con un ejemplo</button></p>
+  </div>
+  <p class="priv">Tu archivo se lee en este navegador y se olvida al cerrar la página. Nadie más lo ve, tampoco Kadenai.</p>
+  <div id="estado" role="status"></div>
+  
+</div></section>
+
+<section id="resultado" hidden><div class="w res">
+  <canvas id="tarjeta" width="1080" height="1350" aria-label="Tu tarjeta del año"></canvas>
+  <div>
+    <h2>Tu <span id="anoT">2026</span></h2>
+    <div class="stats" id="stats"></div>
+    <label for="nombre">Tu nombre en la tarjeta (si quieres)</label>
+    <input type="text" id="nombre" maxlength="24" autocomplete="off">
+    <p style="margin-top:18px"><button class="btn" type="button" id="bajar">Descargar imagen</button></p>
+    <p style="margin-top:10px"><button class="btn sec" type="button" id="compartir" hidden>Compartir</button></p>
+  </div>
+</div></section>
+
+<section><div class="w" style="text-align:center">
+  <div class="marca" style="justify-content:center;padding:0"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 3h4v7.5L15.5 3H20l-6.8 8L20.5 21H16l-5-7.2-2 2.3V21H5z"/></svg>Kadenai</div>
+</div></section>
+
+<footer class="w">Kadenai no tiene relación con Garmin, Strava ni intervals.icu; son marcas de sus dueños.</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script>
+{
+const EJ=[0.54, 0.64, 0.8, 0, 0.69, 0.59, 0.63, 0.49, 0.5, 0.81, 0.38, 0.6, 0.66, 0.38, 0.51, 0.42, 0.84, 0.53, 0.75, 0.63, 0.6, 0.58, 0.45, 0.93, 0.51, 0.47, 0.47, 0.43, 0.6, 0.4, 0.65, 0.51, 0.59, 0.35, 0.6, 0.6, 0.76, 0.9, 0.53, 0.56, 0.69, 0.45, 0.65, 0.45, 0.97, 0.62, 0.41, 0.69, 0.58, 0.65, 0.45, 1, 0.58, 0.53, 0.55, 0.38, 0.51, 0.4, 0.65, 0.45, 0.39, 0.76, 0.58, 0.6, 0.75, 0.98, 0.58, 0.39, 0.71, 0.61, 0.66, 0.45, 1, 0.65, 0.37, 0.67, 0.64, 0.72, 0.51, 0.96, 0.65, 0.39, 0.57, 0.41, 0.51, 0.74, 0, 0.47, 0.28, 0.53, 0.45, 0.52, 0.33, 0.53, 0.42, 0.41, 0.53, 0.38, 0.23, 0.12, 0, 0.58, 0.54, 0.35, 0.53, 0.42, 0.44, 0.81, 0.33, 0.45, 0.29, 0.5, 0.38, 0.59, 0.36, 1, 0.51, 0.36, 0.54, 0.45, 0.51, 0.81, 0.46, 0.45, 0.57, 0.5, 0.37, 0.47, 0.73, 0.59, 0.57, 0.38, 0.36, 0.75, 0.4, 0.7, 0.65, 0.55, 0.36, 0.51, 0.75, 0.34, 0.96, 0.49, 0.53, 0.32, 0.71, 0.45, 0.45, 0.91, 0.67, 0.32, 0.2, 0.53, 0.33, 0.49, 0.79, 0.54, 0, 0.58, 0.51, 0.54, 0.63, 0.97, 0.48, 0.47, 0.47, 0.56, 0.59, 0.65, 0.99, 0.4, 0.45, 0.53, 0.55, 0.66, 0.38, 0.9, 0.39, 0.45, 0.6, 0.39, 0.51, 0.55, 0.92, 0.36, 0.49, 0.42, 0.48, 0.46, 0.42, 0.56, 0.88, 0.49, 0.56, 0.33, 0.49, 0.64, 1, 0.48, 0.44, 0.28, 0.57, 0.71, 0.67, 1, 0.32, 0.26, 0.46, 0.74, 0.33, 0.56, 1, 0.45, 0.53, 0.55, 0.29, 0.62, 0.43, 0.82, 0.45, 0.37, 0.44, 0.55, 0.37, 0.41, 0.86, 0.34, 0.52, 0.62, 0.53, 0.55, 0.48, 0.32, 1, 0.66, 0.33, 0.64, 0.41, 0.5, 0.5, 0.6, 0.62, 0.42, 0.67, 0.42, 0.5, 0.49, 0.93, 0.62, 0.67, 0.51, 0.36, 0.57, 1, 0.42, 0.51, 0.65, 0.46, 0.47, 0.35, 0.39, 0.71, 0.34, 0.63, 0.54, 0.48, 0.32, 1, 0.38, 0.8, 0.39, 0.79, 0.67, 0.36, 1, 0.55, 0.58, 0.59, 0.51, 0.57, 0.51, 0.55, 0.58, 0.79, 0.65, 0.58, 0.58, 0.39, 0.85, 0.38, 0.45, 0.64, 0.48, 0.36, 0.66, 0.55, 0.37, 0.88, 0.38, 0.7, 0.81, 0.33, 0.93, 0.37, 0.83, 0.35, 0.74, 0.64, 0.45, 1, 0.65, 0.86, 0.32, 0.65, 0.75, 0.36, 0.59, 0.67, 0.69, 0.43, 0.59, 0.6, 0.37, 0.65, 0.51, 0.76, 0.64, 0.61, 0.45, 0.6, 0.92, 0.28, 0.46, 0.35, 0.54, 0.44, 0.52, 0.27, 0.49, 0.74, 0.65, 0.66, 0.37, 0.68, 0.83, 0.4, 0.5, 0.67, 0.67, 0.53, 0.54, 0.82, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1];
+const $=id=>document.getElementById(id);
+function pinta(x,cx,cy,w,V,opts={}){
+  const r0=w*.24,r1=w*.49;
+  x.strokeStyle='#222';x.lineWidth=Math.max(1,w/400);x.beginPath();x.arc(cx,cy,r0-w*.012,0,7);x.stroke();
+  const g=x.createLinearGradient(0,cy-r1,0,cy+r1);g.addColorStop(0,'#fff');g.addColorStop(1,'#9f9b94');
+  V.forEach((v,i)=>{
+    const a=-Math.PI/2+i/V.length*2*Math.PI,co=Math.cos(a),si=Math.sin(a);
+    if(v<0)return;
+    if(v===0){x.fillStyle='rgba(236,235,231,.75)';x.beginPath();x.arc(cx+co*(r0-w*.012),cy+si*(r0-w*.012),Math.max(1.3,w/330),0,7);x.fill();return}
+    const r=r0+(r1-r0)*v;x.strokeStyle=g;x.lineWidth=Math.max(1,w/480);x.beginPath();x.moveTo(cx+co*r0,cy+si*r0);x.lineTo(cx+co*r,cy+si*r);x.stroke();
+  });
+  if(opts.k!==false){x.fillStyle=g;x.font=`800 ${w*.2}px Syne,sans-serif`;x.textAlign='center';x.textBaseline='middle';x.fillText('K',cx,cy+w*.01);}
+}
+function enCanvas(cv,V){
+  const draw=()=>{const w=cv.clientWidth,d=devicePixelRatio||1;cv.width=w*d;cv.height=w*d;const x=cv.getContext('2d');x.scale(d,d);pinta(x,w/2,w/2,w,V)};
+  draw();const ro=new ResizeObserver(draw);ro.observe(cv);
+}
+enCanvas($('ej'),EJ);
+
+// ---------- lectura de CSV de Garmin y Strava ----------
+const MESES={ene:0,jan:0,feb:1,mar:2,abr:3,apr:3,may:4,jun:5,jul:6,ago:7,aug:7,sep:8,sept:8,oct:9,nov:10,dic:11,dec:11};
+function csv(t){
+  const filas=[];let f=[],c='',q=false;
+  for(let i=0;i<t.length;i++){const ch=t[i];
+    if(q){if(ch=='"'){if(t[i+1]=='"'){c+='"';i++}else q=false}else c+=ch}
+    else if(ch=='"')q=true;else if(ch==','||ch==';'){f.push(c);c=''}else if(ch=='\n'){f.push(c);filas.push(f);f=[];c=''}else if(ch!='\r')c+=ch}
+  if(c||f.length){f.push(c);filas.push(f)}return filas;
+}
+function fecha(s){
+  s=(s||'').trim();let m=s.match(/^(\d{4})-(\d{2})-(\d{2})/);if(m)return new Date(+m[1],+m[2]-1,+m[3]);
+  m=s.toLowerCase().match(/([a-zé]{3,4})\.? (\d{1,2}), (\d{4})/);if(m&&m[1] in MESES)return new Date(+m[3],MESES[m[1]],+m[2]);
+  m=s.toLowerCase().match(/(\d{1,2}) ([a-z]{3,4})\.? (\d{4})/);if(m&&m[2] in MESES)return new Date(+m[3],MESES[m[2]],+m[1]);
+  m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);if(m)return new Date(+m[3],+m[2]-1,+m[1]);
+  return null;
+}
+function minutos(s){s=(s||'').trim();if(/^\d+(\.\d+)?$/.test(s))return +s/60;const p=s.split(':').map(Number);if(p.some(isNaN))return 0;return p.length==3?p[0]*60+p[1]+p[2]/60:p[0]+p[1]/60}
+function leer(texto){
+  const f=csv(texto);if(f.length<2)throw new Error('El archivo está vacío.');
+  const h=f[0].map(x=>x.trim().toLowerCase());
+  const col=(...n)=>h.findIndex(x=>n.some(k=>x===k));
+  const iF=col('activity date','fecha','date','start time','hora de inicio'),iT=col('elapsed time','moving time','tiempo','time','tiempo transcurrido'),iD=col('distance','distancia');
+  if(iF<0)throw new Error('No encuentro la columna de fecha. ¿Es la exportación de Garmin o Strava?');
+  const dias={};
+  for(const r of f.slice(1)){const d=fecha(r[iF]);if(!d)continue;const k=d.getFullYear()+'-'+d.getMonth()+'-'+d.getDate();
+    const m=iT>=0?minutos(r[iT]):30;const km=iD>=0?parseFloat((r[iD]||'').replace(',','.'))||0:0;
+    (dias[k]??={y:d.getFullYear(),d,min:0,km:0});dias[k].min+=m||1;dias[k].km+=km}
+  const anos={};Object.values(dias).forEach(x=>anos[x.y]=(anos[x.y]||0)+1);
+  const ano=+Object.keys(anos).sort((a,b)=>b-a).find(a=>anos[a]>=10||true);
+  return {ano,dias:Object.values(dias).filter(x=>x.y===ano)};
+}
+function valores(r){
+  const ini=new Date(r.ano,0,1),n=(new Date(r.ano,11,31)-ini)/864e5+1|0,hoy=new Date();
+  const mins=new Array(n).fill(0);r.dias.forEach(x=>{const i=Math.round((x.d-ini)/864e5);if(i>=0&&i<n)mins[i]+=x.min});
+  const pos=mins.filter(v=>v>0).sort((a,b)=>a-b),p97=pos[Math.floor(pos.length*.97)]||1;
+  return mins.map((v,i)=>{const d=new Date(r.ano,0,1+i);if(d>hoy)return -1;return v<=0?0:Math.max(.12,Math.min(1,(v/p97)**.7))});
+}
+let actual=null;
+function tarjeta(){
+  if(!actual)return;const cv=$('tarjeta'),x=cv.getContext('2d'),W=1080,H=1350;
+  x.fillStyle='#000';x.fillRect(0,0,W,H);
+  const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#fff');g.addColorStop(1,'#9f9b94');
+  x.textAlign='left';x.textBaseline='alphabetic';x.fillStyle='#8f8c86';x.font='600 34px Inter,sans-serif';
+  const nom=$('nombre').value.trim();x.fillText(nom?`${nom} · ${actual.ano}`:`Mi ${actual.ano}`,80,120);
+  x.fillStyle=g;x.font='800 92px Syne,sans-serif';x.fillText(`${actual.n} días`,80,215);
+  x.fillStyle='#8f8c86';x.font='500 34px Inter,sans-serif';x.fillText(`entrenados · ${actual.h} h${actual.km>=1?` · ${actual.km.toLocaleString('es')} km`:''}`,80,268);
+  pinta(x,W/2,760,860,actual.v);
+  x.fillStyle='#8f8c86';x.font='500 30px Inter,sans-serif';x.fillText(`Mes más fuerte: ${actual.mes}`,80,1270);
+  x.textAlign='right';x.fillStyle='#ecebe7';x.font='700 30px Syne,sans-serif';x.fillText('kadenai.app',W-80,1270);
+}
+function mostrar(r){
+  const v=valores(r),n=r.dias.length,h=Math.round(r.dias.reduce((s,x)=>s+x.min,0)/60),km=Math.round(r.dias.reduce((s,x)=>s+x.km,0));
+  const pm=new Array(12).fill(0);r.dias.forEach(x=>pm[x.d.getMonth()]+=x.min);
+  const mes=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'][pm.indexOf(Math.max(...pm))];
+  actual={ano:r.ano,v,n,h,km,mes};
+  $('anoT').textContent=r.ano;
+  $('stats').innerHTML=[[n,'días entrenados'],[h,'horas'],[km.toLocaleString('es'),'km'],[mes,'mes más fuerte']].map(([a,b])=>`<div><b class="metal">${a}</b><span>${b}</span></div>`).join('');
+  $('resultado').hidden=false;tarjeta();$('resultado').scrollIntoView({behavior:'smooth'});
+  $('estado').textContent='';
+}
+async function archivo(f){
+  $('estado').textContent='Leyendo…';
+  try{
+    let texto;
+    if(/\.zip$/i.test(f.name)){
+      if(!window.JSZip)throw new Error('No se pudo abrir el ZIP; prueba a subir solo activities.csv.');
+      const z=await JSZip.loadAsync(f);const e=z.file(/activities\.csv$/i)[0];if(!e)throw new Error('En el ZIP no está activities.csv.');texto=await e.async('string');
+    }else texto=await f.text();
+    mostrar(leer(texto));
+  }catch(e){$('estado').textContent=e.message}
+}
+$('archivo').addEventListener('change',e=>e.target.files[0]&&archivo(e.target.files[0]));
+const dz=$('drop');
+['dragenter','dragover'].forEach(t=>dz.addEventListener(t,e=>{e.preventDefault();dz.classList.add('sobre')}));
+['dragleave','drop'].forEach(t=>dz.addEventListener(t,e=>{e.preventDefault();dz.classList.remove('sobre')}));
+dz.addEventListener('drop',e=>e.dataTransfer.files[0]&&archivo(e.dataTransfer.files[0]));
+$('ejemplo').addEventListener('click',()=>{
+  const ini=new Date(2026,0,1),dias=[];EJ.forEach((v,i)=>{if(v>0)dias.push({y:2026,d:new Date(2026,0,1+i),min:Math.round(30+v*110),km:Math.round(v*14)})});
+  mostrar({ano:2026,dias});
+});
+$('nombre').addEventListener('input',tarjeta);
+
+$('bajar').addEventListener('click',()=>{$('tarjeta').toBlob(b=>{const u=URL.createObjectURL(b),a=document.createElement('a');a.download=`mi-anillo-${actual?.ano||''}.png`;a.href=u;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)},'image/png')});
+// en el móvil: compartir la imagen directamente (Instagram, WhatsApp…)
+$('compartir').addEventListener('click',()=>{$('tarjeta').toBlob(async b=>{const f=new File([b],'mi-anillo.png',{type:'image/png'});try{await navigator.share({files:[f]})}catch(e){}},'image/png')});
+try{if(navigator.canShare&&navigator.canShare({files:[new File([new Blob(['x'])],'a.png',{type:'image/png'})]}))$('compartir').hidden=false}catch(e){}
+document.fonts&&document.fonts.ready.then(tarjeta);
+}
+</script>
+
+</body>
+</html>
