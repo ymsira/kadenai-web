@@ -67,8 +67,8 @@ footer{padding-block:28px;font-size:13px;color:var(--mut)}
     <p class="mut">Cada día que entrenaste, una línea. Todo tu 2026 en una sola imagen, para guardarla o compartirla.</p>
     <a class="btn" href="#hacer">Hazte el tuyo</a>
   </div>
-  <figure style="margin:0"><canvas class="anillo" id="ej" aria-label="Ejemplo: el anillo de 2026 de Mayra"></canvas>
-  <figcaption class="nota" style="text-align:center">El anillo de Mayra: 349 días entrenados en 2026.</figcaption></figure>
+  <figure style="margin:0"><canvas class="anillo" id="ej" aria-label="Ejemplo: el anillo de 2026 de ymsira"></canvas>
+  <figcaption class="nota" style="text-align:center" id="ejPie">El anillo de <a href="h69se83q/" style="color:inherit">ymsira</a>: 352 días entrenados en 2026.</figcaption></figure>
 </div></section>
 
 <section><div class="w">
@@ -144,9 +144,12 @@ function pinta(x,cx,cy,w,V,opts={}){
 }
 function enCanvas(cv,V){
   const draw=()=>{const w=cv.clientWidth,d=devicePixelRatio||1;cv.width=w*d;cv.height=w*d;const x=cv.getContext('2d');x.scale(d,d);pinta(x,w/2,w/2,w,V)};
-  draw();const ro=new ResizeObserver(draw);ro.observe(cv);
+  draw();const ro=new ResizeObserver(draw);ro.observe(cv);return draw;
 }
-enCanvas($('ej'),EJ);
+const redibujaEj=enCanvas($('ej'),EJ);
+// el ejemplo es el anillo de ymsira en vivo (mismo dato que su página); si no llega, se queda el guardado
+fetch('https://kamuqevhqzodysvyfmhp.supabase.co/functions/v1/entrenador/ffe1f978ee884ab682c2b6716873ff2b/publico').then(r=>r.ok?r.json():null).then(d=>{if(!d||!d.anillo)return;EJ.length=0;EJ.push(...d.anillo);redibujaEj();
+  $('ejPie').innerHTML=`El anillo de <a href="h69se83q/" style="color:inherit">ymsira</a>: ${d.entrenados} días entrenados en ${d.ano}.`}).catch(()=>{});
 
 // ---------- lectura de CSV de Garmin y Strava ----------
 const MESES={ene:0,jan:0,feb:1,mar:2,abr:3,apr:3,may:4,jun:5,jul:6,ago:7,aug:7,sep:8,sept:8,oct:9,nov:10,dic:11,dec:11};
