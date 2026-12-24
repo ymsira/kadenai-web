@@ -199,7 +199,7 @@ function tarjeta(){
   x.fillStyle='#8f8c86';x.font='500 34px Inter,sans-serif';x.fillText(`entrenados · ${actual.h} h${actual.km>=1?` · ${actual.km.toLocaleString('es')} km`:''}`,80,268);
   pinta(x,W/2,760,860,actual.v);
   x.fillStyle='#8f8c86';x.font='500 30px Inter,sans-serif';x.fillText(`Mes más fuerte: ${actual.mes}`,80,1270);
-  x.textAlign='right';x.fillStyle='#ecebe7';x.font='700 30px Syne,sans-serif';x.fillText('kadenai.app',W-80,1270);
+  x.textAlign='right';x.fillStyle='#ecebe7';x.font='700 30px Syne,sans-serif';x.fillText('@ymsira.kadenai',W-80,1270);
 }
 function mostrar(r){
   const v=valores(r),n=r.dias.length,h=Math.round(r.dias.reduce((s,x)=>s+x.min,0)/60),km=Math.round(r.dias.reduce((s,x)=>s+x.km,0));
