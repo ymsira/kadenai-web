@@ -93,7 +93,7 @@ footer{padding-block:28px;font-size:13px;color:var(--mut)}
       <ol><li>En strava.com: Ajustes › Mi cuenta.</li><li>«Descargar o eliminar tu cuenta» › Solicitar tu archivo.</li><li>Te llega un correo con un ZIP.</li><li>Súbelo tal cual: buscamos dentro activities.csv.</li></ol></div>
     <div class="via"><span class="rec">Con un toque</span><h3>intervals.icu</h3>
       <p class="mut" style="font-size:15px;margin:0">Si ya lo usas, conecta tu cuenta y sale solo. Solo leemos tus actividades de este año y no guardamos nada.</p>
-      <button class="btn sec" type="button" id="conectar" style="margin-top:auto" disabled>Muy pronto</button></div>
+      <a class="btn sec" id="conectar" style="margin-top:auto;text-align:center;text-decoration:none" href="https://kamuqevhqzodysvyfmhp.supabase.co/functions/v1/entrenador/alta/anillo">Conectar intervals.icu</a></div>
   </div>
 
   <div class="drop" id="drop">
@@ -232,6 +232,16 @@ $('ejemplo').addEventListener('click',()=>{
   mostrar({ano:2026,dias});
 });
 $('nombre').addEventListener('input',tarjeta);
+// vuelta de intervals.icu: los días llegan en el fragmento (#a=año~día.min.décimasKm-…), que no sale de este navegador
+{
+  const h=new URLSearchParams(location.hash.slice(1));
+  if(h.has('a')||h.has('error'))history.replaceState(null,'',location.pathname);
+  if(h.has('a')){const [ano,lista]=h.get('a').split('~');const y=+ano,dias=[];
+    (lista||'').split('-').filter(Boolean).forEach(t=>{const [d,min,km]=t.split('.').map(Number);dias.push({y,d:new Date(y,0,1+d),min,km:(km||0)/10})});
+    if(dias.length){mostrar({ano:y,dias});setTimeout(()=>$('resultado')?.scrollIntoView({behavior:'smooth'}),300)}
+    else{$('estado').textContent=`En intervals.icu no hay actividades de ${y}.`}}
+  else if(h.has('error')){setTimeout(()=>$('hacer')?.scrollIntoView(),300);$('estado').textContent={cancelado:'No diste permiso en intervals.icu. Puedes intentarlo otra vez.',caducado:'El enlace caducó. Vuelve a pulsar «Conectar intervals.icu».'}[h.get('error')]||'No se pudieron leer tus actividades de intervals.icu. Prueba otra vez o usa el archivo.'}
+}
 
 $('bajar').addEventListener('click',()=>{$('tarjeta').toBlob(b=>{const u=URL.createObjectURL(b),a=document.createElement('a');a.download=`mi-anillo-${actual?.ano||''}.png`;a.href=u;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)},'image/png')});
 // en el móvil: compartir la imagen directamente (Instagram, WhatsApp…)
